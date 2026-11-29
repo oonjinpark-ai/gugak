@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>국악 홍보물 만들기 도우미</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 중학생에게 말 거는 다정한 선생님, 차분하고 또렷하게
+   IDEA: 색동 띠를 두른 홍보물 설계 노트 — 묻고 답하면 오른쪽 포스터 틀이 채워진다
+   PICTURE: 실시간으로 채워지는 포스터 미리보기(3가지 배치)
+   COLOUR and TYPE: 한지 흰색 바탕, 청(주)·적(보조)·황(강조) 오방색 / Jua 제목 + Noto Sans KR 본문
+   LAYOUT: 위 색동 띠와 단계 표시, 왼쪽 질문 카드, 오른쪽 미리보기; 좁으면 위아래로 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf8,#14161b);--card:light-dark(#ffffff,#1d2027);--ink:light-dark(#1d1b18,#f1ece2);--mute:light-dark(#5d5850,#b4ada2);
+--line:light-dark(#e6dfd2,#343843);--blue:light-dark(#1f4e9c,#86aaf0);--blueBg:light-dark(#eaf0fb,#1c2a45);--red:light-dark(#c3322b,#f07a6e);
+--yel:light-dark(#e8a920,#f0bd4a);--yelBg:light-dark(#fff5dc,#3a2f14);--paper:light-dark(#fffefb,#22252c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+.saek{height:12px;background:linear-gradient(90deg,#1f4e9c 0 20%,#c3322b 0 40%,#e8a920 0 60%,#f2efe8 0 80%,#222 0)}
+header{padding:22px max(4vw,16px) 8px;max-width:1320px;margin:auto}
+header h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1;color:var(--blue)}
+header p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.steps{display:flex;gap:6px;flex-wrap:wrap;padding:14px max(4vw,16px) 0;max-width:1320px;margin:auto}
+.steps button{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:8px 13px;font:500 14px "Noto Sans KR";cursor:pointer;min-height:40px}
+.steps button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.steps button.ok:not(.on){border-color:var(--blue);color:var(--blue)}
+main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;padding:18px max(4vw,16px) 48px;max-width:1320px;margin:auto;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px)}
+.num{color:var(--red);font:500 14px "Noto Sans KR"}
+.card h2{margin:2px 0 6px;font-size:30px;line-height:1.15}
+.q{font-size:18px;margin:0 0 10px;font-weight:500}
+.help{color:var(--mute);margin:0 0 14px}
+.hint{background:var(--yelBg);border-radius:12px;padding:14px 16px;margin:0 0 18px;font-size:15px}
+.hint b{color:light-dark(#8a5a00,#f0bd4a)}
+.hint .kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hint .kw span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:14px}
+.hint small{display:block;margin-top:8px;color:var(--mute);font-size:13px}
+label.f{display:block;margin:0 0 14px}
+label.f>span{display:block;font-weight:700;margin-bottom:5px}
+label.f>span i{font-style:normal;font-weight:400;color:var(--mute);font-size:14px}
+input[type=text],textarea{width:100%;font:16px/1.5 "Noto Sans KR";color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--yel);outline-offset:1px;border-color:var(--blue)}
+.cnt{display:block;text-align:right;color:var(--mute);font-size:13px;margin-top:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:10px 14px;font:500 16px "Noto Sans KR";cursor:pointer;min-height:44px}
+.chip.on{border-color:var(--blue);background:var(--blueBg);color:var(--blue);font-weight:700}
+.lay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.lay .chip{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px}
+.lay small{font-weight:400;color:var(--mute);font-size:13px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;cursor:pointer}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--blue);flex:none}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:12px 20px;font:700 16px "Noto Sans KR";cursor:pointer;min-height:46px}
+.pri{background:var(--blue);color:#fff}.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.red{background:var(--red);color:#fff}
+.msg{margin-top:12px;font-size:15px;color:var(--blue);min-height:1.5em}
+.side{position:sticky;top:14px}
+.side h3{margin:0 0 8px;font-size:20px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.side h3 small{font:400 14px "Noto Sans KR";color:var(--mute)}
+.meter{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:12px}.meter i{display:block;height:100%;background:var(--red);transition:width .4s}
+.poster{aspect-ratio:3/4;background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:12px;display:grid;gap:8px;font-size:12px;line-height:1.4;overflow:hidden;box-shadow:6px 6px 0 var(--blueBg)}
+.poster .t{font:30px/1.05 Jua,sans-serif;color:var(--red);text-align:center;overflow-wrap:anywhere}
+.poster .s{text-align:center;color:var(--blue);font-weight:700;font-size:12.5px}
+.box{border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;overflow:hidden}
+.box b{display:block;color:var(--blue);font-size:12.5px;margin-bottom:2px}
+.box p{margin:0;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.box.empty{border-style:dashed;color:var(--mute)}
+.pA{grid-template-rows:auto repeat(5,1fr)}
+.pB{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1.2fr 1fr auto}
+.pB .w{grid-column:1/-1}
+.pC{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto repeat(3,1fr)}
+.pC .w2{grid-column:span 2}
+.pC .w{grid-column:1/-1}
+.pC .mid{border:2.5px solid var(--red);border-radius:50%;display:grid;place-items:center;text-align:center;padding:8px}
+.pC .mid .t{font-size:22px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.modal{position:fixed;inset:0;background:#0007;display:none;place-items:center;padding:16px;z-index:9}
+.modal.on{display:grid}.modal .card{max-width:420px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}.poster{max-width:420px;margin:auto}}
+@media(max-width:600px){.lay,.row2{grid-template-columns:minmax(0,1fr)}.steps button{padding:6px 10px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<div class="saek" aria-hidden="true"></div>
+<header>
+  <h1>세계에 알리고 싶은 국악 홍보물 만들기</h1>
+  <p>질문에 하나씩 답하면 오른쪽에 내 홍보물 틀이 채워져요. 다 쓰면 워드 문서(.docx)로 내려받아, 이 틀을 보며 캔바(Canva)에서 홍보물을 만들면 됩니다. 쓴 내용은 이 브라우저에 자동 저장돼요.</p>
+</header>
+<nav class="steps" id="steps" aria-label="단계"></nav>
+<main>
+  <section class="card" id="stage" aria-live="polite"></section>
+  <aside class="side">
+    <h3 class="jua">내 홍보물 미리보기 <small id="pct"></small></h3>
+    <div class="meter"><i id="bar"></i></div>
+    <div id="poster" class="poster"></div>
+    <p class="note">미리보기는 글의 배치를 보여주는 틀이에요. 사진·꾸미기 요소·색은 캔바에서 자유롭게 더하세요.</p>
+  </aside>
+</main>
+<div class="modal" id="modal"><div class="card"><h2>처음부터 다시 쓸까요?</h2><p>지금까지 쓴 내용이 모두 지워지고 되돌릴 수 없어요.</p><div class="nav"><button class="btn sec" id="mNo">취소</button><button class="btn red" id="mYes">모두 지우기</button></div></div></div>
+
+<script>
+{
+const TOPICS={
+"종묘제례악":{one:"조선 왕실의 사당인 종묘에서 역대 왕과 왕비에게 제사를 지낼 때 연주하는 기악·노래·춤",origin:"세종 때 만든 '보태평'과 '정대업'을 세조 때 종묘 제사 음악으로 쓰기 시작했어요.",feat:"편종·편경 같은 악기, 노래(악장), 줄을 맞춰 추는 춤(일무: 문무·무무), 섬돌 위 '등가'와 아래 '헌가' 두 악단",value:"국가무형유산 제1호로 지정되었고, 2001년 '종묘제례 및 종묘제례악'이 유네스코 인류무형유산 걸작으로 선정되었어요. 지금도 해마다 종묘대제에서 연주돼요.",kw:["보태평·정대업","일무","등가와 헌가","편종·편경","종묘대제"]},
+"문묘제례악":{one:"공자를 비롯한 유교 성현을 모신 문묘(성균관)에서 제사(석전대제)를 지낼 때 연주하는 음악",origin:"고려 예종 때 송나라에서 '대성아악'이 들어왔고, 조선 세종 때 박연 등이 다시 정리했어요.",feat:"편종·편경·특종 등 아악기, 한 음 한 음을 길게 이어 가는 엄숙한 가락, 네 글자씩 끊어 부르는 노래, 줄 맞춘 춤(일무)",value:"석전대제가 국가무형유산으로 지정되어 있고, 옛 아악의 모습을 지금까지 이어 오고 있다는 점이 중요해요.",kw:["석전대제","성균관","아악","박연","편종·편경"]},
+"수제천":{one:"'하늘처럼 오래 살기를 바란다'는 뜻을 가진 궁중 음악(기악 합주)",origin:"백제 노래 '정읍사'를 부르던 반주 음악이 노래 없이 연주하는 기악곡으로 바뀌었다고 해요. '정읍'이라고도 불러요.",feat:"피리가 중심 가락을 이끌고 대금·해금·아쟁 등이 함께 해요. 한 악기가 쉬면 다른 악기가 이어받는 '연음 형식', 느리고 웅장한 흐름",value:"궁중 음악 가운데 아름다운 곡으로 손꼽혀요. 해외 무대에서 어떤 평가를 받았는지도 찾아보세요.",kw:["정읍사","연음 형식","피리","정악","궁중 연례악"]},
+"처용무":{one:"처용 탈을 쓴 다섯 사람이 추는 궁중 춤",origin:"신라 헌강왕 때, 처용이 노래와 춤으로 역신(병을 옮기는 귀신)을 물리쳤다는 '처용 설화'에서 시작되었어요.",feat:"다섯 명이 오방색(청·홍·황·백·흑) 옷을 입고 동·서·남·북·가운데를 맡아 춤춰요. 궁중 춤 가운데 사람 얼굴 탈을 쓰는 춤이에요. 나쁜 기운을 쫓고 복을 빌어요.",value:"국가무형유산이며 2009년 유네스코 인류무형문화유산 대표목록에 올랐어요.",kw:["처용 설화","오방처용무","오방색","처용탈","헌강왕"]},
+"영산회상":{one:"여러 곡을 이어서 연주하는 기악 모음곡으로, 조선 선비들이 즐긴 풍류 음악",origin:"처음에는 '영산회상불보살'이라는 일곱 글자를 노래하는 불교 음악이었는데, 가사가 없어지고 여러 곡이 덧붙여져 모음곡이 되었어요.",feat:"상령산에서 시작해 여러 곡이 이어지며 점점 빨라져요. 거문고 중심의 현악영산회상(줄풍류), 관악영산회상, 평조회상 등 여러 갈래가 있어요.",value:"선비들의 '풍류방' 문화를 보여 주는 대표 정악이에요.",kw:["줄풍류","상령산","풍류방","거문고","정악"]},
+"시나위":{one:"남도 지방의 굿 음악에서 나온 즉흥 기악 합주",origin:"남도 무속(굿)에서 무당의 춤과 노래를 반주하던 음악에서 비롯되었어요.",feat:"악보 없이 연주자마다 즉흥으로 가락을 만들어요. 서로 다른 가락이 엇갈리면서도 어우러지고, 떠는 소리·꺾는 소리 같은 시김새와 남도 계면조 느낌이 강해요. 산조의 바탕이 되었어요.",value:"즉흥 연주라는 점에서 재즈와 견주어 소개되기도 해요. 왜 그런지 직접 비교해 보세요.",kw:["즉흥 합주","남도 무속음악","시김새","계면조","산조"]},
+"판소리":{one:"소리꾼 한 명이 고수의 북 장단에 맞춰 긴 이야기를 노래(소리)·말(아니리)·몸짓(발림)으로 풀어내는 음악",origin:"조선 후기 남도(전라도) 지방에서 생겨났다고 해요. 원래 열두 마당이 있었지만 지금은 다섯 마당이 전해져요.",feat:"소리·아니리·발림, 고수와 관객의 추임새('얼씨구!'), 진양조부터 휘모리까지 여러 장단, 다섯 마당(춘향가·심청가·흥보가·수궁가·적벽가)",value:"국가무형유산이며, 2003년 유네스코 인류무형유산 걸작으로 선정되었어요(2008년 대표목록에 통합).",kw:["소리꾼과 고수","아니리·발림","추임새","다섯 마당","동편제·서편제"]},
+"강강술래":{one:"추석이나 정월대보름 밤에 여성들이 손을 잡고 둥글게 돌며 노래하고 춤추는 놀이",origin:"전라남도 해안 지방에서 전해 와요. 달맞이 풍습에서 비롯되었다는 이야기와 임진왜란 때 이순신 장군과 관련된 이야기가 함께 전해져요.",feat:"한 사람이 앞소리를 메기면 모두가 받는 소리, 느리게 시작해 점점 빨라지는 노래, 남생아 놀아라·고사리 꺾기·청어 엮기·기와 밟기 같은 놀이",value:"국가무형유산이며 2009년 유네스코 인류무형문화유산 대표목록에 올랐어요.",kw:["메기고 받는 소리","점점 빨라짐","기와 밟기","추석·대보름","전라남도 해안"]},
+"아리랑":{one:"'아리랑'이라는 후렴을 가진, 지역마다 다양하게 전해지는 우리 민요",origin:"언제 누가 처음 불렀는지 정확히 알 수 없고 여러 이야기가 전해져요. 사람들이 오랫동안 부르며 새 노랫말을 붙여 왔어요.",feat:"'아리랑 아리랑 아라리요' 같은 후렴, 정선·진도·밀양아리랑 등 지역마다 다른 가락과 느낌, 누구나 따라 부를 수 있는 쉬운 구조",value:"2012년 유네스코 인류무형문화유산 대표목록에 올랐고 국가무형유산으로도 지정되었어요.",kw:["정선아리랑","진도아리랑","밀양아리랑","후렴","유네스코 2012"]},
+"사물놀이":{one:"꽹과리·징·장구·북 네 가지 타악기로 연주하는 신명 나는 합주",origin:"1978년 김덕수 등 네 명의 연주자가 서울 '공간사랑' 소극장에서 처음 선보였어요. 마을에서 걸어 다니며 연주하던 농악(풍물놀이)을 무대에서 앉아 연주하도록 새롭게 꾸몄어요.",feat:"꽹과리(천둥·번개), 징(바람), 장구(비), 북(구름)처럼 자연에 빗대어 설명해요. 꽹과리가 전체를 이끌고, 느린 장단에서 점점 빨라지며 흥이 높아져요. 여러 지방 농악 가락을 모아 엮었어요.",value:"생긴 지 50년이 안 된 새로운 국악이지만 세계 여러 나라에서 공연하며 우리 장단을 알렸어요. 뿌리인 '농악'은 2014년 유네스코 인류무형문화유산 대표목록에 올랐어요.",kw:["꽹과리·징·장구·북","농악(풍물)","김덕수","1978년","자연의 소리"]},
+"우리나라 민요":{one:"옛날부터 사람들 사이에서 자연스럽게 생겨나 입에서 입으로 전해 온 노래",origin:"일하면서, 놀면서, 의식을 치르면서 부르던 노래들이 지은이 없이 전해졌어요. 한 지역에서만 부르던 '토속민요'와 전문 소리꾼이 다듬어 널리 퍼진 '통속민요'로 나누기도 해요.",feat:"지역마다 가락의 느낌(토리)이 달라요. 경기민요(도라지타령·늴리리야 등), 남도민요(진도아리랑·강강술래 등), 동부민요(정선아리랑·한오백년 등), 서도민요(몽금포타령·수심가 등). 메기고 받는 형식, 일할 때 부른 노동요도 찾아보세요.",value:"아리랑은 유네스코 인류무형문화유산 대표목록에 올랐고, 경기민요·서도소리 등은 국가무형유산으로 지정되어 있어요. 지역 사람들의 생활과 마음이 담긴 기록이에요.",kw:["토리","경기·남도·동부·서도","메기고 받는 형식","노동요","토속민요·통속민요"]}
+};
+const GENERIC={one:"이 국악이 무엇인지 한 문장으로 설명할 수 있도록 조사해 보세요.",origin:"언제, 어디에서, 누가, 왜 시작했는지 찾아보세요.",feat:"어떤 악기·사람·옷·장단·형식이 있는지 찾아보세요.",value:"국가무형유산이나 유네스코 인류무형문화유산인지 확인해 보세요.",kw:["언제","어디서","누가","왜","어떻게"]};
+const LAYOUTS={A:["위아래 띠형","예: 강강술래"],B:["칸 나누기형","예: 판소리"],C:["마인드맵형","예: 아리랑"]};
+const CHECKS=["국악의 특징을 조사해서 정리했다","국악의 배경(유래·역사)을 조사해서 정리했다","국악의 문화적 가치를 조사해서 정리했다","제목·설명·이미지 등 여러 구성 요소를 갖추었다","조사한 내용을 내 말로 바꿔 쓰고 출처를 적었다"];
+const STEPS=[
+{t:"나와 주제",q:"어떤 국악을 세계에 알려 볼까요?",help:"아래 주제 가운데 하나를 고르거나, 선생님과 상의해서 직접 입력하세요."},
+{t:"제목·한마디",q:"홍보물의 큰 제목과 눈길을 끄는 한마디를 정해요.",help:"제목은 크고 짧게! 한마디는 처음 보는 외국 친구도 궁금해지게 써 보세요.",h:"one",f:[["title","큰 제목","예) 판소리 / 아리아리 쓰리쓰리"],["slogan","홍보 한마디","예) 한 사람이 들려주는 세 시간짜리 이야기!"]]},
+{t:"○○란?",q:"이 국악은 무엇인가요? 한두 문장으로 소개해요.",help:"'언제·어디서·누가·무엇을 하는' 음악(춤)인지 들어가면 좋아요.",h:"one",f:[["def","○○란?","예) 판소리는 소리꾼 한 명과 고수 한 명이 이야기를 노래로 들려주는 음악이다.",1]]},
+{t:"유래와 역사",q:"이 국악은 어떻게 생겨나서 지금까지 전해졌나요?",help:"시대를 먼저 쓰고, 생겨난 까닭이나 전해 오는 이야기를 덧붙여요.",h:"origin",f:[["when","언제·어디서","예) 조선 후기, 전라도 지방"],["origin","어떻게 생겨났나요?","시작된 까닭, 변해 온 모습을 내 말로 써요.",1],["story","재미있는 이야기·설화 (선택)","예) 처용이 노래와 춤으로 역신을 물리쳤다는 이야기",1]]},
+{t:"특징과 구성",q:"이 국악만의 특징 세 가지를 골라 설명해요.",help:"악기, 사람(연주자·춤꾼), 옷, 장단, 형식 등에서 골라요..",h:"feat",feat:1},
+{t:"문화적 가치",q:"이 국악은 왜 소중한 문화유산일까요?",help:"지정·등재 사실을 확인하고, 그것이 어떤 의미인지 내 생각으로 정리해요.",h:"value",val:1},
+{t:"알리고 싶은 이유",q:"세계 사람들에게 왜 이 국악을 알리고 싶나요?",help:"다른 나라 음악과 비교해 보거나, 내가 직접 들어 보고 느낀 점을 써요.",f:[["why","세계에 알리고 싶은 이유","예) 한 사람이 여러 인물을 혼자 연기하는 모습은 세계 어디에도 없는 특별한 공연이기 때문이다.",1],["myword","홍보물 마지막 한마디","예) 판소리, 같이 '얼씨구!' 외쳐 볼래요?"]]},
+{t:"배치·디자인",q:"캔바에서 어떤 배치와 느낌으로 만들까요?",help:"배치를 고르면 미리보기가 바뀌어요. 색과 분위기를 미리 정해 두면 캔바에서 템플릿을 고르기 쉬워요.",des:1},
+{t:"출처·점검·저장",q:"참고한 자료를 적고, 채점 기준으로 스스로 점검해요.",help:"책 제목이나 누리집 이름을 적어요. 그대로 베끼지 않고 내 말로 바꿨는지도 확인해요.",fin:1}];
+const K="gugak-poster-v1";
+let S={step:0,layout:"B",checks:[]};
+try{const v=localStorage.getItem(K);if(v)S=Object.assign(S,JSON.parse(v))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const g=k=>(S[k]||"").trim();
+const topic=()=>S.topic==="직접 입력"?g("custom"):(S.topic||"");
+const T=()=>TOPICS[S.topic]||GENERIC;
+const REQ=["topic","name","title","slogan","def","when","origin","f1n","f1d","f2n","f2d","f3n","f3d","value","why","sources"];
+const filled=k=>k==="topic"?!!topic():!!g(k);
+const stepOk=i=>[["topic","name"],["title","slogan"],["def"],["when","origin"],["f1n","f1d","f2n","f2d","f3n","f3d"],["value"],["why"],[],["sources"]][i].every(filled);
+const $=id=>document.getElementById(id);
+
+const field=([k,l,ph,area])=>`<label class="f"><span>${l}</span>${area?`<textarea data-k="${k}" placeholder="${esc(ph)}">${esc(S[k])}</textarea>`:`<input type="text" data-k="${k}" placeholder="${esc(ph)}" value="${esc(S[k])}">`}<em class="cnt" data-c="${k}"></em></label>`;
+function hint(h){
+  if(!h)return"";const t=T(),nm=topic()||"이 국악";
+  return `<div class="hint"><b>${esc(nm)} 조사 단서</b><div>${esc(t[h])}</div><div class="kw">${t.kw.map(x=>`<span>${esc(x)}</span>`).join("")}</div><small>단서는 출발점이에요. 책이나 국립국악원·국가유산청 누리집에서 직접 확인하고 내 말로 바꿔 쓰세요.</small></div>`;
+}
+function body(st){
+  if(st.f)return st.f.map(field).join("");
+  if(st.feat)return [1,2,3].map(n=>`<div class="row2">${field(["f"+n+"n","특징 "+n,["예) 소리","예) 아니리","예) 추임새"][n-1]])}${field(["f"+n+"d","설명",["예) 소리꾼이 가락에 맞춰 부르는 노래","예) 노래 사이에 말로 이야기를 이어 가는 부분","예) '얼쑤!', '좋다!' 하고 흥을 돋우는 소리"][n-1],1])}</div>`).join("");
+  if(st.val)return `<div class="chips">${["국가무형유산","유네스코 인류무형문화유산"].map((x,i)=>`<label class="chk"><input type="checkbox" data-b="her${i}" ${S["her"+i]?"checked":""}><span>${x}</span></label>`).join("")}</div>`+field(["value","문화적 가치","예) 판소리는 2003년 유네스코 인류무형유산으로 선정되어 세계가 함께 지켜야 할 문화로 인정받았다.",1]);
+  if(st.des)return `<div class="lay">${Object.entries(LAYOUTS).map(([k,[n,e]])=>`<button class="chip ${S.layout===k?"on":""}" data-lay="${k}">${n}<small>${e}</small></button>`).join("")}</div>`+[["colors","색·분위기 계획 (선택)","예) 오방색 띠, 한지 느낌 배경, 붓글씨 느낌 제목"],["canva","캔바에서 찾아볼 요소 (선택)","예) 부채, 북, 한복, 전통 문양"]].map(field).join("");
+  if(st.fin)return field(["sources","참고 자료(출처)","예) 국립국악원 누리집, 『중학교 음악 1』 교과서 ○○쪽",1])+`<p class="q" style="margin-top:6px">자기 점검</p>`+CHECKS.map((c,i)=>`<label class="chk"><input type="checkbox" data-ck="${i}" ${S.checks.includes(i)?"checked":""}><span>${c}</span></label>`).join("")+`<div class="nav" style="justify-content:flex-start"><button class="btn pri" id="dl">워드 문서(.docx) 내려받기</button><button class="btn sec" id="cp">글만 복사하기</button><button class="btn sec" id="rs">처음부터</button></div><div class="msg" id="msg"></div>`;
+  return `<div class="chips">${[...Object.keys(TOPICS),"직접 입력"].map(x=>`<button class="chip ${S.topic===x?"on":""}" data-tp="${x}">${x}</button>`).join("")}</div>${S.topic==="직접 입력"?field(["custom","주제 직접 입력","예) 가곡, 봉산탈춤, 산조"]):""}${hint(S.topic?"one":"")}<div class="row2">${field(["num","학번","예) 10305"])}${field(["name","이름","예) 김국악"])}</div>`;
+}
+function render(){
+  const i=S.step,st=STEPS[i];
+  $("steps").innerHTML=STEPS.map((s,j)=>`<button data-go="${j}" class="${j===i?"on":""} ${stepOk(j)?"ok":""}">${j+1}. ${s.t.replace("○○",topic()||"○○")}</button>`).join("");
+  $("stage").innerHTML=`<div class="num">${i+1} / ${STEPS.length} 단계</div><h2>${esc(st.t.replace("○○",topic()||"○○"))}</h2><p class="q">${esc(st.q)}</p><p class="help">${esc(st.help)}</p>${i?hint(st.h):""}${body(st)}<div class="nav"><button class="btn sec" data-mv="-1" ${i?"":"disabled style=visibility:hidden"}>이전</button>${i<STEPS.length-1?`<button class="btn pri" data-mv="1">다음</button>`:""}</div>`;
+  counts();poster();
+}
+function counts(){document.querySelectorAll("[data-c]").forEach(e=>{const n=(S[e.dataset.c]||"").length;e.textContent=n?n+"자":""})}
+function slot(lbl,txt,cls=""){return txt?`<div class="box ${cls}"><b>${esc(lbl)}</b><p>${esc(txt)}</p></div>`:`<div class="box empty ${cls}"><b>${esc(lbl)}</b><p>아직 비어 있어요</p></div>`}
+function feats(){return [1,2,3].filter(n=>g("f"+n+"n")||g("f"+n+"d")).map(n=>`· ${g("f"+n+"n")}: ${g("f"+n+"d")}`).join("\n")}
+function valTxt(){const h=["국가무형유산","유네스코 인류무형문화유산"].filter((x,i)=>S["her"+i]);return (h.length?"["+h.join(", ")+"] ":"")+g("value")}
+function poster(){
+  const nm=topic()||"○○",t=g("title")||nm,P=$("poster");
+  const head=`<div class="w"><div class="t">${esc(t)}</div><div class="s">${esc(g("slogan")||"홍보 한마디")}</div></div>`;
+  const ori=[g("when"),g("origin"),g("story")].filter(Boolean).join("\n");
+  if(S.layout==="A"){P.className="poster pA";P.innerHTML=head+slot(nm+"란?",g("def"))+slot(nm+"의 유래",ori)+slot("특징",feats())+slot("문화적 가치",valTxt())+slot("세계에 알리고 싶은 이유",[g("why"),g("myword")].filter(Boolean).join("\n"))}
+  else if(S.layout==="C"){P.className="poster pC";P.innerHTML=`<div class="w s">${esc(g("slogan")||"홍보 한마디")}</div>`+slot(nm+"란?",g("def"))+slot("유래",ori)+slot("특징 1",g("f1n")&&g("f1n")+": "+g("f1d"))+slot("특징 2",g("f2n")&&g("f2n")+": "+g("f2d"))+`<div class="mid"><div class="t">${esc(t)}</div></div>`+slot("특징 3",g("f3n")&&g("f3n")+": "+g("f3d"))+slot("문화적 가치",valTxt())+slot("알리고 싶은 이유",[g("why"),g("myword")].filter(Boolean).join("\n"),"w2")}
+  else{P.className="poster pB";P.innerHTML=head+slot(nm+"란?",g("def"))+slot("특징",feats())+slot("유래와 역사",ori)+slot("문화적 가치",valTxt())+slot("세계에 알리고 싶은 이유",[g("why"),g("myword")].filter(Boolean).join("\n"),"w")}
+  const d=REQ.filter(filled).length,p=Math.round(d/REQ.length*100);$("bar").style.width=p+"%";$("pct").textContent=`${p}% 채움`;
+}
+/*DOCX*/
+const X=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
+function run(t,o={}){return `<w:r><w:rPr><w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="맑은 고딕"/>${o.b?"<w:b/>":""}<w:color w:val="${o.c||"222222"}"/><w:sz w:val="${(o.s||10.5)*2}"/></w:rPr>${String(t).split("\n").map(l=>`<w:t xml:space="preserve">${X(l)}</w:t>`).join("<w:br/>")}</w:r>`}
+function P(t,o={}){return `<w:p><w:pPr><w:spacing w:before="${o.bf||0}" w:after="${o.af??80}"/>${o.al?`<w:jc w:val="${o.al}"/>`:""}</w:pPr>${t===""?"":run(t,o)}</w:p>`}
+function cell(w,content,o={}){const ps=Array.isArray(content)?content.join(""):content;return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span?`<w:gridSpan w:val="${o.span}"/>`:""}${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:""}<w:vAlign w:val="${o.va||"top"}"/></w:tcPr>${ps||P("")}</w:tc>`}
+function tbl(cols,rows){const b=["top","left","bottom","right","insideH","insideV"].map(x=>`<w:${x} w:val="single" w:sz="8" w:space="0" w:color="8A8F99"/>`).join("");
+  return `<w:tbl><w:tblPr><w:tblW w:w="${cols.reduce((a,b)=>a+b,0)}" w:type="dxa"/><w:tblBorders>${b}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="80" w:type="dxa"/><w:left w:w="120" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cols.map(c=>`<w:gridCol w:w="${c}"/>`).join("")}</w:tblGrid>${rows.map(r=>`<w:tr>${r.h?`<w:trPr><w:trHeight w:val="${r.h}"/></w:trPr>`:""}${r.c.join("")}</w:tr>`).join("")}</w:tbl>`}
+function box(w,lbl,txt,o={}){return cell(w,[P(lbl,{b:1,c:"1F4E9C",s:11}),P(txt||"(빈칸 — 조사해서 채우기)",{c:txt?"222222":"999999"})],o)}
+function buildDoc(D){
+  const W=9638,nm=D.topic||"○○",ori=[D.when,D.origin,D.story].filter(Boolean).join("\n"),fl=D.feats,last=[D.why,D.myword].filter(Boolean).join("\n");
+  const head=(span,w)=>cell(w,[P(D.title||nm,{b:1,s:26,c:"C3322B",al:"center",af:40}),P(D.slogan||"홍보 한마디",{b:1,c:"1F4E9C",s:12,al:"center"})],{span,fill:"F4F7FD",va:"center"});
+  let lay;
+  if(D.layout==="A"){const a=3600,b=W-a;lay=tbl([W],[{h:1300,c:[head(1,W)]},{h:1600,c:[box(W,nm+"란?",D.def)]},{h:1900,c:[box(W,nm+"의 유래",ori)]},{h:1900,c:[box(W,"특징",fl)]},{h:1500,c:[box(W,"문화적 가치",D.val)]},{h:1500,c:[box(W,"세계에 알리고 싶은 이유",last,{fill:"FDF1EF"})]}])}
+  else if(D.layout==="C"){const c=Math.floor(W/3);const f=n=>D["f"+n+"n"]?D["f"+n+"n"]+": "+D["f"+n+"d"]:"";lay=tbl([c,c,W-2*c],[{h:700,c:[cell(W,P(D.slogan||"홍보 한마디",{b:1,c:"1F4E9C",s:13,al:"center"}),{span:3,fill:"F4F7FD",va:"center"})]},{h:2500,c:[box(c,nm+"란?",D.def),box(c,"유래",ori),box(W-2*c,"특징 1",f(1))]},{h:2500,c:[box(c,"특징 2",f(2)),cell(c,P(D.title||nm,{b:1,s:24,c:"C3322B",al:"center"}),{fill:"FDF1EF",va:"center"}),box(W-2*c,"특징 3",f(3))]},{h:2500,c:[box(c,"문화적 가치",D.val),box(W-c,"세계에 알리고 싶은 이유",last,{span:2})]}])}
+  else{const a=Math.floor(W/2);lay=tbl([a,W-a],[{h:1300,c:[head(2,W)]},{h:2800,c:[box(a,nm+"란?",D.def),box(W-a,"특징",fl)]},{h:2400,c:[box(a,"유래와 역사",ori),box(W-a,"문화적 가치",D.val)]},{h:1600,c:[box(W,"세계에 알리고 싶은 이유",last,{span:2,fill:"FDF1EF"})]}])}
+  const L=2400,R=W-L,row=(k,v)=>({c:[cell(L,P(k,{b:1,c:"1F4E9C"}),{fill:"F4F7FD"}),cell(R,P(v||"(빈칸)",{c:v?"222222":"999999"}))]});
+  const info=tbl([1600,3219,1600,3219],[{c:[cell(1600,P("학번 / 이름",{b:1}),{fill:"F4F7FD"}),cell(3219,P(`${D.num} ${D.name}`.trim())),cell(1600,P("주제",{b:1}),{fill:"F4F7FD"}),cell(3219,P(nm))]}]);
+  const sum=tbl([L,R],[row("큰 제목",D.title),row("홍보 한마디",D.slogan),row(nm+"란?",D.def),row("언제·어디서",D.when),row("어떻게 생겨났나",D.origin),row("이야기·설화",D.story),...[1,2,3].map(n=>row("특징 "+n+(D["f"+n+"n"]?" — "+D["f"+n+"n"]:""),D["f"+n+"d"])),row("문화적 가치",D.val),row("알리고 싶은 이유",D.why),row("마지막 한마디",D.myword)]);
+  const pics=tbl([L,R],[row("배치",D.layoutName),row("색·분위기",D.colors),row("캔바에서 찾을 요소",D.canva)]);
+  const chk=tbl([W-1400,1400],[{c:[cell(W-1400,P("채점 기준으로 스스로 점검하기",{b:1}),{fill:"F4F7FD"}),cell(1400,P("확인",{b:1,al:"center"}),{fill:"F4F7FD"})]},...CHECKS.map((c,i)=>({c:[cell(W-1400,P(c)),cell(1400,P(D.checks.includes(i)?"☑":"☐",{s:14,al:"center"}))]}))]);
+  const H=t=>P(t,{b:1,s:14,c:"1F4E9C",bf:240,af:100});
+  const bodyX=P("세계에 알리고 싶은 국악 홍보물 기본틀",{b:1,s:20,al:"center",af:120})+info+H("1. 홍보물 배치도 ("+D.layoutName+")")+P("캔바에서 이 배치대로 글 상자를 놓고, 사진·꾸미기 요소와 색을 더해 완성해요.",{c:"666666",s:9.5})+lay+`<w:p><w:r><w:br w:type="page"/></w:r></w:p>`+H("2. 조사 내용 정리")+sum+H("3. 캔바 디자인 계획")+pics+H("4. 참고 자료(출처)")+P(D.sources||"(빈칸)",{c:D.sources?"222222":"999999"})+H("5. 자기 점검")+chk;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${bodyX}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
+function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const [name,str] of files){const n=enc.encode(name),d=enc.encode(str),crc=CRC(d);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),n,d);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,0,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,n.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),n);off+=30+n.length+d.length}
+  const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)])}
+function docx(D){const R="http://schemas.openxmlformats.org/package/2006/relationships";return zip([["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`],["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${R}"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`],["word/document.xml",buildDoc(D)],["word/_rels/document.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${R}"></Relationships>`]])}
+/*END*/
+function data(){const D={};["num","name","title","slogan","def","when","origin","story","why","myword","colors","canva","sources"].forEach(k=>D[k]=g(k));[1,2,3].forEach(n=>{D["f"+n+"n"]=g("f"+n+"n");D["f"+n+"d"]=g("f"+n+"d")});
+  D.topic=topic();D.feats=feats();D.val=valTxt();D.layout=S.layout;D.layoutName=LAYOUTS[S.layout][0];D.checks=S.checks;return D}
+function plain(){const D=data();return [`[세계에 알리고 싶은 국악 홍보물 기본틀] ${D.num} ${D.name} / 주제: ${D.topic}`,`큰 제목: ${D.title}`,`홍보 한마디: ${D.slogan}`,`${D.topic}란?: ${D.def}`,`유래: ${[D.when,D.origin,D.story].filter(Boolean).join(" / ")}`,`특징:\n${D.feats}`,`문화적 가치: ${D.val}`,`알리고 싶은 이유: ${D.why}`,`마지막 한마디: ${D.myword}`,`배치: ${D.layoutName} / 색·분위기: ${D.colors} / 캔바 요소: ${D.canva}`,`출처: ${D.sources}`].join("\n")}
+const msg=t=>{const m=$("msg");if(m)m.textContent=t};
+document.addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;S[k]=e.target.value;save();counts();poster();
+  if(k==="custom"){document.querySelectorAll(".steps button").forEach((b,j)=>{b.classList.toggle("ok",stepOk(j))})}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.b){S[t.dataset.b]=t.checked;save();poster()}if(t.dataset.ck!==undefined){const i=+t.dataset.ck;S.checks=t.checked?[...new Set([...S.checks,i])]:S.checks.filter(x=>x!==i);save()}});
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.go){S.step=+b.dataset.go;save();render();$("stage").scrollIntoView({block:"nearest"})}
+  else if(b.dataset.mv){S.step=Math.max(0,Math.min(STEPS.length-1,S.step+ +b.dataset.mv));save();render();$("stage").scrollIntoView({block:"nearest"})}
+  else if(b.dataset.tp){S.topic=b.dataset.tp;save();render();const c=document.querySelector('[data-k="custom"]');if(c)c.focus()}
+  else if(b.dataset.lay){S.layout=b.dataset.lay;save();render()}
+  else if(b.id==="dl"){const D=data();const miss=REQ.filter(k=>!filled(k)).length;
+    const name=`${D.num||"학번"}_${D.name||"이름"}_${D.topic||"국악"}_홍보물기본틀.docx`;
+    try{const blob=new Blob([docx(D)],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+      msg((miss?`내려받기를 시작했어요. 아직 빈칸이 ${miss}곳 있어요 — 문서의 회색 '(빈칸)'을 확인하세요.`:"내려받기를 시작했어요! 다운로드 폴더를 확인하세요.")+" 파일이 안 보이면 크롬·엣지·사파리 같은 일반 브라우저에서 열어 주세요.")}
+    catch(err){msg("저장하지 못했어요. 일반 브라우저에서 다시 열거나 '글만 복사하기'를 써 주세요.")}}
+  else if(b.id==="cp"){try{await navigator.clipboard.writeText(plain());msg("복사했어요. 한글·워드·패들렛 등에 붙여 넣으세요.")}catch(err){msg("복사하지 못했어요. 브라우저에서 다시 시도해 주세요.")}}
+  else if(b.id==="rs")$("modal").classList.add("on");
+  else if(b.id==="mNo")$("modal").classList.remove("on");
+  else if(b.id==="mYes"){S={step:0,layout:"B",checks:[]};save();$("modal").classList.remove("on");render()}
+});
+render();
+}
+</script>
+</body>
+</html>
