@@ -139,6 +139,7 @@ let S={step:0,layout:"B",checks:[]};
 try{const v=localStorage.getItem(K);if(v)S=Object.assign(S,JSON.parse(v))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RAN=n=>{n=String(n||"");const c=n.charCodeAt(n.length-1);return n+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?"이란":"란")};
 const g=k=>(S[k]||"").trim();
 const topic=()=>S.topic==="직접 입력"?g("custom"):(S.topic||"");
 const T=()=>TOPICS[S.topic]||GENERIC;
@@ -147,7 +148,7 @@ const filled=k=>k==="topic"?!!topic():!!g(k);
 const stepOk=i=>[["topic","name"],["title","slogan"],["def"],["when","origin"],["f1n","f1d","f2n","f2d","f3n","f3d"],["value"],["why"],[],["sources"]][i].every(filled);
 const $=id=>document.getElementById(id);
 
-const field=([k,l,ph,area])=>`<label class="f"><span>${l}</span>${area?`<textarea data-k="${k}" placeholder="${esc(ph)}">${esc(S[k])}</textarea>`:`<input type="text" data-k="${k}" placeholder="${esc(ph)}" value="${esc(S[k])}">`}<em class="cnt" data-c="${k}"></em></label>`;
+const field=([k,l,ph,area])=>`<label class="f"><span>${esc(l.replace("○○란",RAN(topic()||"○○")))}</span>${area?`<textarea data-k="${k}" placeholder="${esc(ph)}">${esc(S[k])}</textarea>`:`<input type="text" data-k="${k}" placeholder="${esc(ph)}" value="${esc(S[k])}">`}<em class="cnt" data-c="${k}"></em></label>`;
 function hint(h){
   if(!h)return"";const t=T(),nm=topic()||"이 국악";
   return `<div class="hint"><b>${esc(nm)} 조사 단서</b><div>${esc(t[h])}</div><div class="kw">${t.kw.map(x=>`<span>${esc(x)}</span>`).join("")}</div><small>단서는 출발점이에요. 책이나 국립국악원·국가유산청 누리집에서 직접 확인하고 내 말로 바꿔 쓰세요.</small></div>`;
@@ -162,8 +163,8 @@ function body(st){
 }
 function render(){
   const i=S.step,st=STEPS[i];
-  $("steps").innerHTML=STEPS.map((s,j)=>`<button data-go="${j}" class="${j===i?"on":""} ${stepOk(j)?"ok":""}">${j+1}. ${s.t.replace("○○",topic()||"○○")}</button>`).join("");
-  $("stage").innerHTML=`<div class="num">${i+1} / ${STEPS.length} 단계</div><h2>${esc(st.t.replace("○○",topic()||"○○"))}</h2><p class="q">${esc(st.q)}</p><p class="help">${esc(st.help)}</p>${i?hint(st.h):""}${body(st)}<div class="nav"><button class="btn sec" data-mv="-1" ${i?"":"disabled style=visibility:hidden"}>이전</button>${i<STEPS.length-1?`<button class="btn pri" data-mv="1">다음</button>`:""}</div>`;
+  $("steps").innerHTML=STEPS.map((s,j)=>`<button data-go="${j}" class="${j===i?"on":""} ${stepOk(j)?"ok":""}">${j+1}. ${s.t.replace("○○란",RAN(topic()||"○○"))}</button>`).join("");
+  $("stage").innerHTML=`<div class="num">${i+1} / ${STEPS.length} 단계</div><h2>${esc(st.t.replace("○○란",RAN(topic()||"○○")))}</h2><p class="q">${esc(st.q)}</p><p class="help">${esc(st.help)}</p>${i?hint(st.h):""}${body(st)}<div class="nav"><button class="btn sec" data-mv="-1" ${i?"":"disabled style=visibility:hidden"}>이전</button>${i<STEPS.length-1?`<button class="btn pri" data-mv="1">다음</button>`:""}</div>`;
   counts();poster();
 }
 function counts(){document.querySelectorAll("[data-c]").forEach(e=>{const n=(S[e.dataset.c]||"").length;e.textContent=n?n+"자":""})}
@@ -174,9 +175,9 @@ function poster(){
   const nm=topic()||"○○",t=g("title")||nm,P=$("poster");
   const head=`<div class="w"><div class="t">${esc(t)}</div><div class="s">${esc(g("slogan")||"홍보 한마디")}</div></div>`;
   const ori=[g("when"),g("origin"),g("story")].filter(Boolean).join("\n");
-  if(S.layout==="A"){P.className="poster pA";P.innerHTML=head+slot(nm+"란?",g("def"))+slot(nm+"의 유래",ori)+slot("특징",feats())+slot("문화적 가치",valTxt())+slot("세계에 알리고 싶은 이유",[g("why"),g("myword")].filter(Boolean).join("\n"))}
-  else if(S.layout==="C"){P.className="poster pC";P.innerHTML=`<div class="w s">${esc(g("slogan")||"홍보 한마디")}</div>`+slot(nm+"란?",g("def"))+slot("유래",ori)+slot("특징 1",g("f1n")&&g("f1n")+": "+g("f1d"))+slot("특징 2",g("f2n")&&g("f2n")+": "+g("f2d"))+`<div class="mid"><div class="t">${esc(t)}</div></div>`+slot("특징 3",g("f3n")&&g("f3n")+": "+g("f3d"))+slot("문화적 가치",valTxt())+slot("알리고 싶은 이유",[g("why"),g("myword")].filter(Boolean).join("\n"),"w2")}
-  else{P.className="poster pB";P.innerHTML=head+slot(nm+"란?",g("def"))+slot("특징",feats())+slot("유래와 역사",ori)+slot("문화적 가치",valTxt())+slot("세계에 알리고 싶은 이유",[g("why"),g("myword")].filter(Boolean).join("\n"),"w")}
+  if(S.layout==="A"){P.className="poster pA";P.innerHTML=head+slot(RAN(nm)+"?",g("def"))+slot(nm+"의 유래",ori)+slot("특징",feats())+slot("문화적 가치",valTxt())+slot("세계에 알리고 싶은 이유",[g("why"),g("myword")].filter(Boolean).join("\n"))}
+  else if(S.layout==="C"){P.className="poster pC";P.innerHTML=`<div class="w s">${esc(g("slogan")||"홍보 한마디")}</div>`+slot(RAN(nm)+"?",g("def"))+slot("유래",ori)+slot("특징 1",g("f1n")&&g("f1n")+": "+g("f1d"))+slot("특징 2",g("f2n")&&g("f2n")+": "+g("f2d"))+`<div class="mid"><div class="t">${esc(t)}</div></div>`+slot("특징 3",g("f3n")&&g("f3n")+": "+g("f3d"))+slot("문화적 가치",valTxt())+slot("알리고 싶은 이유",[g("why"),g("myword")].filter(Boolean).join("\n"),"w2")}
+  else{P.className="poster pB";P.innerHTML=head+slot(RAN(nm)+"?",g("def"))+slot("특징",feats())+slot("유래와 역사",ori)+slot("문화적 가치",valTxt())+slot("세계에 알리고 싶은 이유",[g("why"),g("myword")].filter(Boolean).join("\n"),"w")}
   const d=REQ.filter(filled).length,p=Math.round(d/REQ.length*100);$("bar").style.width=p+"%";$("pct").textContent=`${p}% 채움`;
 }
 /*DOCX*/
@@ -191,12 +192,12 @@ function buildDoc(D){
   const W=9638,nm=D.topic||"○○",ori=[D.when,D.origin,D.story].filter(Boolean).join("\n"),fl=D.feats,last=[D.why,D.myword].filter(Boolean).join("\n");
   const head=(span,w)=>cell(w,[P(D.title||nm,{b:1,s:26,c:"C3322B",al:"center",af:40}),P(D.slogan||"홍보 한마디",{b:1,c:"1F4E9C",s:12,al:"center"})],{span,fill:"F4F7FD",va:"center"});
   let lay;
-  if(D.layout==="A"){const a=3600,b=W-a;lay=tbl([W],[{h:1300,c:[head(1,W)]},{h:1600,c:[box(W,nm+"란?",D.def)]},{h:1900,c:[box(W,nm+"의 유래",ori)]},{h:1900,c:[box(W,"특징",fl)]},{h:1500,c:[box(W,"문화적 가치",D.val)]},{h:1500,c:[box(W,"세계에 알리고 싶은 이유",last,{fill:"FDF1EF"})]}])}
-  else if(D.layout==="C"){const c=Math.floor(W/3);const f=n=>D["f"+n+"n"]?D["f"+n+"n"]+": "+D["f"+n+"d"]:"";lay=tbl([c,c,W-2*c],[{h:700,c:[cell(W,P(D.slogan||"홍보 한마디",{b:1,c:"1F4E9C",s:13,al:"center"}),{span:3,fill:"F4F7FD",va:"center"})]},{h:2500,c:[box(c,nm+"란?",D.def),box(c,"유래",ori),box(W-2*c,"특징 1",f(1))]},{h:2500,c:[box(c,"특징 2",f(2)),cell(c,P(D.title||nm,{b:1,s:24,c:"C3322B",al:"center"}),{fill:"FDF1EF",va:"center"}),box(W-2*c,"특징 3",f(3))]},{h:2500,c:[box(c,"문화적 가치",D.val),box(W-c,"세계에 알리고 싶은 이유",last,{span:2})]}])}
-  else{const a=Math.floor(W/2);lay=tbl([a,W-a],[{h:1300,c:[head(2,W)]},{h:2800,c:[box(a,nm+"란?",D.def),box(W-a,"특징",fl)]},{h:2400,c:[box(a,"유래와 역사",ori),box(W-a,"문화적 가치",D.val)]},{h:1600,c:[box(W,"세계에 알리고 싶은 이유",last,{span:2,fill:"FDF1EF"})]}])}
+  if(D.layout==="A"){const a=3600,b=W-a;lay=tbl([W],[{h:1300,c:[head(1,W)]},{h:1600,c:[box(W,RAN(nm)+"?",D.def)]},{h:1900,c:[box(W,nm+"의 유래",ori)]},{h:1900,c:[box(W,"특징",fl)]},{h:1500,c:[box(W,"문화적 가치",D.val)]},{h:1500,c:[box(W,"세계에 알리고 싶은 이유",last,{fill:"FDF1EF"})]}])}
+  else if(D.layout==="C"){const c=Math.floor(W/3);const f=n=>D["f"+n+"n"]?D["f"+n+"n"]+": "+D["f"+n+"d"]:"";lay=tbl([c,c,W-2*c],[{h:700,c:[cell(W,P(D.slogan||"홍보 한마디",{b:1,c:"1F4E9C",s:13,al:"center"}),{span:3,fill:"F4F7FD",va:"center"})]},{h:2500,c:[box(c,RAN(nm)+"?",D.def),box(c,"유래",ori),box(W-2*c,"특징 1",f(1))]},{h:2500,c:[box(c,"특징 2",f(2)),cell(c,P(D.title||nm,{b:1,s:24,c:"C3322B",al:"center"}),{fill:"FDF1EF",va:"center"}),box(W-2*c,"특징 3",f(3))]},{h:2500,c:[box(c,"문화적 가치",D.val),box(W-c,"세계에 알리고 싶은 이유",last,{span:2})]}])}
+  else{const a=Math.floor(W/2);lay=tbl([a,W-a],[{h:1300,c:[head(2,W)]},{h:2800,c:[box(a,RAN(nm)+"?",D.def),box(W-a,"특징",fl)]},{h:2400,c:[box(a,"유래와 역사",ori),box(W-a,"문화적 가치",D.val)]},{h:1600,c:[box(W,"세계에 알리고 싶은 이유",last,{span:2,fill:"FDF1EF"})]}])}
   const L=2400,R=W-L,row=(k,v)=>({c:[cell(L,P(k,{b:1,c:"1F4E9C"}),{fill:"F4F7FD"}),cell(R,P(v||"(빈칸)",{c:v?"222222":"999999"}))]});
   const info=tbl([1600,3219,1600,3219],[{c:[cell(1600,P("학번 / 이름",{b:1}),{fill:"F4F7FD"}),cell(3219,P(`${D.num} ${D.name}`.trim())),cell(1600,P("주제",{b:1}),{fill:"F4F7FD"}),cell(3219,P(nm))]}]);
-  const sum=tbl([L,R],[row("큰 제목",D.title),row("홍보 한마디",D.slogan),row(nm+"란?",D.def),row("언제·어디서",D.when),row("어떻게 생겨났나",D.origin),row("이야기·설화",D.story),...[1,2,3].map(n=>row("특징 "+n+(D["f"+n+"n"]?" — "+D["f"+n+"n"]:""),D["f"+n+"d"])),row("문화적 가치",D.val),row("알리고 싶은 이유",D.why),row("마지막 한마디",D.myword)]);
+  const sum=tbl([L,R],[row("큰 제목",D.title),row("홍보 한마디",D.slogan),row(RAN(nm)+"?",D.def),row("언제·어디서",D.when),row("어떻게 생겨났나",D.origin),row("이야기·설화",D.story),...[1,2,3].map(n=>row("특징 "+n+(D["f"+n+"n"]?" — "+D["f"+n+"n"]:""),D["f"+n+"d"])),row("문화적 가치",D.val),row("알리고 싶은 이유",D.why),row("마지막 한마디",D.myword)]);
   const pics=tbl([L,R],[row("배치",D.layoutName),row("색·분위기",D.colors),row("캔바에서 찾을 요소",D.canva)]);
   const chk=tbl([W-1400,1400],[{c:[cell(W-1400,P("채점 기준으로 스스로 점검하기",{b:1}),{fill:"F4F7FD"}),cell(1400,P("확인",{b:1,al:"center"}),{fill:"F4F7FD"})]},...CHECKS.map((c,i)=>({c:[cell(W-1400,P(c)),cell(1400,P(D.checks.includes(i)?"☑":"☐",{s:14,al:"center"}))]}))]);
   const H=t=>P(t,{b:1,s:14,c:"1F4E9C",bf:240,af:100});
@@ -216,7 +217,7 @@ function docx(D){const R="http://schemas.openxmlformats.org/package/2006/relatio
 /*END*/
 function data(){const D={};["num","name","title","slogan","def","when","origin","story","why","myword","colors","canva","sources"].forEach(k=>D[k]=g(k));[1,2,3].forEach(n=>{D["f"+n+"n"]=g("f"+n+"n");D["f"+n+"d"]=g("f"+n+"d")});
   D.topic=topic();D.feats=feats();D.val=valTxt();D.layout=S.layout;D.layoutName=LAYOUTS[S.layout][0];D.checks=S.checks;return D}
-function plain(){const D=data();return [`[세계에 알리고 싶은 국악 홍보물 기본틀] ${D.num} ${D.name} / 주제: ${D.topic}`,`큰 제목: ${D.title}`,`홍보 한마디: ${D.slogan}`,`${D.topic}란?: ${D.def}`,`유래: ${[D.when,D.origin,D.story].filter(Boolean).join(" / ")}`,`특징:\n${D.feats}`,`문화적 가치: ${D.val}`,`알리고 싶은 이유: ${D.why}`,`마지막 한마디: ${D.myword}`,`배치: ${D.layoutName} / 색·분위기: ${D.colors} / 캔바 요소: ${D.canva}`,`출처: ${D.sources}`].join("\n")}
+function plain(){const D=data();return [`[세계에 알리고 싶은 국악 홍보물 기본틀] ${D.num} ${D.name} / 주제: ${D.topic}`,`큰 제목: ${D.title}`,`홍보 한마디: ${D.slogan}`,`${RAN(D.topic)}?: ${D.def}`,`유래: ${[D.when,D.origin,D.story].filter(Boolean).join(" / ")}`,`특징:\n${D.feats}`,`문화적 가치: ${D.val}`,`알리고 싶은 이유: ${D.why}`,`마지막 한마디: ${D.myword}`,`배치: ${D.layoutName} / 색·분위기: ${D.colors} / 캔바 요소: ${D.canva}`,`출처: ${D.sources}`].join("\n")}
 const msg=t=>{const m=$("msg");if(m)m.textContent=t};
 document.addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;S[k]=e.target.value;save();counts();poster();
   if(k==="custom"){document.querySelectorAll(".steps button").forEach((b,j)=>{b.classList.toggle("ok",stepOk(j))})}});
